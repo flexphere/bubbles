@@ -1,0 +1,15 @@
+# Test / coverage artifacts
+coverage.out
+
+# Built binaries
+/bin/
+*.test
+
+# Editor / OS
+.DS_Store
+
+# Stray example binaries from `go build ./examples/...`
+/demo
+/form
+/input
+/caps

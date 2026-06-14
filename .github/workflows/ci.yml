@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: true
+          cache-dependency-path: "**/go.sum"
+      - name: Verify gofmt
+        run: |
+          bad="$(gofmt -l .)"
+          if [ -n "$bad" ]; then echo "gofmt needed on:"; echo "$bad"; exit 1; fi
+      - name: go vet
+        run: go vet ./...
+      - name: Build (library + demo)
+        run: go build ./...
+      - name: Test (race + coverage)
+        run: go test -race -coverprofile=coverage.out ./...
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: true
+          cache-dependency-path: "**/go.sum"
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.12.2
